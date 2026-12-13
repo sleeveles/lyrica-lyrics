@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>parser test</title></head>
+<body>
+<pre id="out">running...</pre>
+<script src="parser.js"></script>
+<script>
+const results = [];
+function check(name, cond, extra) {
+  results.push((cond ? "PASS " : "FAIL ") + name + (extra != null ? " :: " + extra : ""));
+}
+const sample = `<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xmlns:itunes="http://music.apple.com/lyric-ttml-internal">
+<body><div>
+<p begin="00:00:00.500" end="00:00:04.000"><span begin="00:00:00.500" end="00:00:01.000">Bazı</span> <span begin="00:00:01.000" end="00:00:01.400">geceler</span> <span begin="00:00:01.400" end="00:00:02.000">uzun</span> <span begin="00:00:02.000" end="00:00:04.000">olur.</span></p>
+<p begin="00:00:04.200" end="00:00:08.000"><span begin="00:00:04.200" end="00:00:04.900">Sabah</span> <span begin="00:00:04.900" end="00:00:05.600">olmasın</span></p>
+<p begin="00:00:08.500" end="00:00:12.000"><span begin="00:00:08.500" end="00:00:09.200">(ooo)</span><span ttm:role="x-translation">Some nights</span></p>
+<p><span begin="12.200" end="13.000">I</span> <span begin="13.000" end="16.000">sleep</span></p>
+</div></body></tt>`;
+try {
+  const { lines } = parseTTML(sample);
+  check("satır sayısı 4", lines.length === 4, lines.length);
+  check("ilk satır metni", lines[0].text === "Bazı geceler uzun olur.", JSON.stringify(lines[0].text));
+  check("kelime sayısı 4", lines[0].words.length === 4, lines[0].words.length);
+  check("ilk kelime başlangıcı 500ms", lines[0].words[0].begin === 500, lines[0].words[0].begin);
+  check("çeviri atlandı", lines[2].text === "(ooo)", JSON.stringify(lines[2].text));
+  check("p begin yoksa span'dan alındı", lines[3].begin === 12200, lines[3].begin);
+  check("sort doğru", lines[0].begin <= lines[1].begin && lines[1].begin <= lines[2].begin, lines.map(l=>l.begin).join(","));
+} catch (e) { check("sample parse", false, e.message); }
+
+const noNs = `<tt xmlns="http://www.w3.org/ns/ttml"><body><p begin="1.5s" end="3s"><span>hi</span><span ttm:role="x-translation">çeviri</span></p></body></tt>`;
+try {
+  const { lines } = parseTTML(noNs);
+  check("eksik xmlns onarıldı", lines.length === 1 && lines[0].text === "hi", JSON.stringify(lines));
+} catch (e) { check("noNs parse", false, e.message); }
+
+check("parseTime ss.mmm", parseTime("12.5") === 12500, parseTime("12.5"));
+check("parseTime mm:ss.mmm", parseTime("01:02.500") === 62500, parseTime("01:02.500"));
+check("parseTime 250ms", parseTime("250ms") === 250, parseTime("250ms"));
+check("parseTime 30f@60", parseTime("30f", 60) === 500, parseTime("30f", 60));
+check("parseTime 100t@100", parseTime("100t", 30, 100) === 1000, parseTime("100t", 30, 100));
+
+const duet = `<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xmlns:amll="http://www.example.com/ns/amll">
+<head><metadata>
+<amll:meta key="songwriters" value="Ada; Bora"/>
+<amll:meta key="ttmlAuthorGithubLogin" value="tester"/>
+</metadata></head>
+<body><div>
+<p begin="1" end="3" ttm:agent="v1"><span begin="1" end="2">Sol</span></p>
+<p begin="3" end="5" ttm:agent="v2"><span begin="3" end="4">Sağ</span></p>
+<p ttm:role="x-roman">sağ</p>
+</div></body></tt>`;
+try {
+  const { lines, credits } = parseTTML(duet);
+  check("duet agent okundu", lines[0].agent === "v1" && lines[1].agent === "v2", lines.map(l => l.agent).join(","));
+  check("romanizasyon satıra bağlandı", lines[1].roman === "sağ", JSON.stringify(lines[1].roman));
+  check("x-roman satır sayısını artırmadı", lines.length === 2, lines.length);
+  check("söz yazarları okundu", credits.writers.join(",") === "Ada,Bora", credits.writers.join(","));
+  check("TTML sağlayıcısı okundu", credits.provider === "tester", credits.provider);
+} catch (e) { check("duet parse", false, e.message); }
+
+const summary = results.join("\n");
+document.getElementById("out").textContent = summary;
+window.__RESULT__ = results;
+</script>
+</body>
+</html>

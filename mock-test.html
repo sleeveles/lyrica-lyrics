@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>app mock test</title>
+<style>body{background:#121212;margin:0} #root{height:100vh}</style>
+<link rel="stylesheet" href="style.css">
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script src="parser.js"></script>
+<script src="lyrics-core.js"></script>
+<script src="lyrics-rank.js"></script>
+<script src="lyrics-cache.js"></script>
+<script src="lyrics-sources.js"></script>
+<script src="lyrics-search.js"></script>
+<script>
+const state = { playing: true, liked: false, volume: 0.7, shuffle: false, repeat: 0, progress: 17000 };
+const listeners = {};
+const cover = "https://picsum.photos/id/1069/600/600";
+window.Spicetify = {
+  React,
+  ReactDOM,
+  Player: {
+    data: {
+      item: {
+        uri: "spotify:track:3CeCwYWvdfXbZLXFhBrbnf",
+        name: "Love Story (Taylor's Version)",
+        artists: [{ name: "Taylor Swift" }],
+        album: {
+          name: "Fearless (Taylor's Version)",
+          release_date: "2021-04-09",
+          images: [{ url: cover, width: 640, height: 640 }],
+        },
+        duration: { milliseconds: 235000 },
+        metadata: {},
+      },
+    },
+    addEventListener(type, cb) { (listeners[type] ||= []).push(cb); },
+    removeEventListener(type, cb) { listeners[type] = (listeners[type] || []).filter((f) => f !== cb); },
+    getProgress() { return state.progress; },
+    isPlaying() { return state.playing; },
+    getHeart() { return state.liked; },
+    getVolume() { return state.volume; },
+    getShuffle() { return state.shuffle; },
+    getRepeat() { return state.repeat; },
+    togglePlay() { state.playing = !state.playing; },
+    toggleHeart() { state.liked = !state.liked; },
+    setVolume(v) { state.volume = v; },
+    toggleShuffle() { state.shuffle = !state.shuffle; },
+    toggleRepeat() { state.repeat = (state.repeat + 1) % 3; },
+    seek(ms) { state.progress = ms; },
+    back() {}, next() {},
+  },
+};
+
+// Ağ yok: LiriQo + LRCLIB yanıtları taklit edilir, diğerleri 404.
+const LIRIQO = {
+  count: 2,
+  tracks: [
+    {
+      provider: "kugou_legato",
+      upstreamProvider: "KuGou",
+      syncLevel: "word",
+      title: "Love Story (Taylor's Version)",
+      artist: "Taylor Swift",
+      album: "Fearless (Taylor's Version)",
+      duration: 235,
+      isrc: "USCJY0803447",
+      nativeWordTiming: true,
+      timed: [
+        {
+          text: "We were both young when I first saw you",
+          start: 16000,
+          end: 19900,
+          words: [
+            { text: "We ", start: 16000, end: 16400 },
+            { text: "were ", start: 16400, end: 16800 },
+            { text: "both ", start: 16800, end: 17200 },
+            { text: "young ", start: 17200, end: 17800 },
+            { text: "when ", start: 17800, end: 18200 },
+            { text: "I ", start: 18200, end: 18400 },
+            { text: "first ", start: 18400, end: 18900 },
+            { text: "saw ", start: 18900, end: 19300 },
+            { text: "you", start: 19300, end: 19900 },
+          ],
+        },
+        {
+          text: "I close my eyes and the flashback starts",
+          start: 19900,
+          end: 23500,
+          words: [],
+        },
+      ],
+    },
+    {
+      provider: "netease",
+      upstreamProvider: "NetEase Cloud Music",
+      syncLevel: "line",
+      title: "Love Story (Taylor's Version)",
+      artist: "Taylor Swift",
+      album: "Fearless (Taylor's Version)",
+      duration: 235,
+      isrc: null,
+      timed: [
+        { text: "We were both young when I first saw you", start: 16000, end: 19900 },
+        { text: "I close my eyes and the flashback starts", start: 19900, end: 23500 },
+      ],
+    },
+  ],
+  primary: null,
+};
+LIRIQO.primary = LIRIQO.tracks[0];
+
+function jsonRes(data) {
+  return { ok: true, status: 200, headers: { get: () => null }, json: async () => data, text: async () => JSON.stringify(data) };
+}
+function missRes() {
+  const e = new Error("HTTP 404");
+  e.status = 404;
+  return {
+    ok: false,
+    status: 404,
+    headers: { get: () => null },
+    text: async () => "",
+    json: async () => { throw e; },
+  };
+}
+window.fetch = async (url) => {
+  const u = String(url);
+  if (u.includes("api.liriqo")) return jsonRes(LIRIQO);
+  if (u.includes("lrclib.net")) return missRes();
+  return missRes();
+};
+
+window.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 33);
+window.cancelAnimationFrame = (id) => clearTimeout(id);
+</script>
+<script src="index.js"></script>
+<script>
+window.__STATE__ = state;
+const errors = [];
+window.addEventListener("error", (e) => errors.push(String(e.message)));
+window.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+try {
+  ReactDOM.createRoot(document.getElementById("root")).render(render());
+} catch (e) { errors.push(String(e)); }
+
+function ready() {
+  return !!document.querySelector(".ttml-cover");
+}
+window.__READY__ = new Promise((resolve) => {
+  const t = setInterval(() => {
+    if (ready()) { clearInterval(t); resolve(true); }
+  }, 100);
+  setTimeout(() => { clearInterval(t); resolve(false); }, 12000);
+});
+window.__ERRORS__ = errors;
+</script>
+</body>
+</html>
