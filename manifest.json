@@ -1,5 +1,15 @@
 {
   "name": "Lyrica Lyrics",
+  "description": "Spotify için çok kaynaklı lirik motoru: Apple Music, KuGou, QQ Music, NetEase, Kuwo, Migu, PetitLyrics, Unison, LRCLIB, YouTube Music ve AMLL TTML DB'yi aynı anda arar; doğruluk ve senkron kalitesine göre sıralar, kaynak seçtirir. Tam ekran, kelime/hece vurgusu, duet, çeviri, romanizasyon.",
+  "preview": "preview.jpg",
+  "readme": "README.md",
+  "authors": [
+    {
+      "name": "hhatipoglu0505-prog",
+      "url": "https://github.com/hhatipoglu0505-prog"
+    }
+  ],
+  "tags": ["lyrics", "karaoke", "ttml", "lrc", "translation", "fullscreen"],
   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><path fill=\"currentColor\" d=\"M13 1.6a.6.6 0 0 0-.72-.58l-6.5 1.5A.6.6 0 0 0 5.3 3.1v7.45A2.5 2.5 0 1 0 6.8 12.8V6.2l5.2-1.2v5.55A2.5 2.5 0 1 0 13.5 12.8V1.6Z\"/></svg>",
   "active-icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><path fill=\"currentColor\" d=\"M13 1.6a.6.6 0 0 0-.72-.58l-6.5 1.5A.6.6 0 0 0 5.3 3.1v7.45A2.5 2.5 0 1 0 6.8 12.8V6.2l5.2-1.2v5.55A2.5 2.5 0 1 0 13.5 12.8V1.6Z\"/></svg>",
   "subfiles": [

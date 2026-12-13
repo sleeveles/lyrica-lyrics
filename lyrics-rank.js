@@ -43,6 +43,13 @@
     return 0;
   }
 
+  // Süreleri saniyeye çevirir: Spotify ms verir, sağlayıcılar genelde saniye.
+  function toSeconds(value) {
+    const n = Number(value) || 0;
+    if (!n) return 0;
+    return n > 3600 ? n / 1000 : n;
+  }
+
   function durationPoints(candSec, trackSec) {
     if (!candSec || !trackSec) return 0;
     const diff = Math.abs(candSec - trackSec);
@@ -66,8 +73,8 @@
     const artistSim = textSim(meta.artist || candidate.artist, track.artist);
     const albumSim = textSim(meta.album || candidate.album, track.album);
     const isrcMatch = isrcEqual(meta.isrc, track.isrc);
-    const candSec = Number(meta.duration) || 0;
-    const trackSec = Number(track.duration) || 0;
+    const candSec = toSeconds(meta.duration);
+    const trackSec = toSeconds(track.duration);
 
     let score = 0;
     score += titleSim * 40;

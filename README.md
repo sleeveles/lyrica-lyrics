@@ -38,28 +38,19 @@ mantığı yoktur. Bir sağlayıcı hata verirse diğerleri çalışmaya devam e
 
 ```powershell
 cd "$env:APPDATA\spicetify\CustomApps"
-git clone https://github.com/<kullanıcı>/<repo>.ttml-lyrics
-```
-
-Klasör adı `ttml-lyrics` olmalı (uygulama klasörü adıyla eşleşir):
-
-```powershell
-cd "$env:APPDATA\spicetify\CustomApps"
-git clone https://github.com/<kullanıcı>/<repo> ttml-lyrics
-```
-
-Sonra:
-
-```powershell
+git clone https://github.com/hhatipoglu0505-prog/lyrica-lyrics ttml-lyrics
 spicetify config custom_apps ttml-lyrics
 spicetify apply
 ```
 
-Spotify'ı yeniden başlat; sol kenarda **Lyrica Lyrics** sekmesi görünür.
+Klasör adı **`ttml-lyrics`** olmalı (uygulama klasörü adıyla eşleşir). Yukarıdaki komut bunu
+otomatik yapar. Zaten `ttml-lyrics` klasörün varsa önce yedekle veya sil.
+
+Sonra Spotify'ı yeniden başlat; sol kenarda **Lyrica Lyrics** sekmesi görünür.
 
 ### Elle
 
-Repoyu indir, içeriğini şu klasöre kopyala:
+Repoyu indir (<https://github.com/hhatipoglu0505-prog/lyrica-lyrics>), içeriğini şu klasöre kopyala:
 
 ```
 %APPDATA%\spicetify\CustomApps\ttml-lyrics\
@@ -75,6 +66,10 @@ cd "$env:APPDATA\spicetify\CustomApps\ttml-lyrics"
 git pull
 spicetify apply
 ```
+
+### Git kurulu değilse
+
+Git for Windows'u kur: <https://git-scm.com/download/win>. `git` komutu tanınmıyorsa bu adım gerekli.
 
 ## Kullanım
 
